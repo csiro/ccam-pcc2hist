@@ -26,6 +26,7 @@ module indices_m
    implicit none
 
    private
+   public i_n, i_s, i_e, i_w
    public i_nn, i_ss, i_ww, i_ee
    public i_ne, i_se, i_en, i_wn
    public i_wu2, i_sv2
@@ -36,34 +37,15 @@ module indices_m
    public lsee, lsse, lnww
    public lnnw, lnee, lnne
    
-   public i_n, i_s, i_e, i_w
-   
    integer, parameter, dimension(0:5), private :: npann_g = (/ 1, 103, 3, 105, 5, 101 /)
    integer, parameter, dimension(0:5), private :: npans_g = (/ 104, 0, 100, 2, 102, 4 /)
    integer, parameter, dimension(0:5), private :: npane_g = (/ 102, 2, 104, 4, 100, 0 /)
    integer, parameter, dimension(0:5), private :: npanw_g = (/ 5, 105, 1, 101, 3, 103 /)
    
-   integer, public, dimension(:), allocatable :: i_wu, i_sv, i_eu2, i_nv2
-   integer, public, dimension(:), allocatable :: i_eu, i_nv
+   !integer, public, dimension(:), allocatable :: i_wu, i_sv, i_eu2, i_nv2
+   !integer, public, dimension(:), allocatable :: i_eu, i_nv
    
-   !integer, public, dimension(:), allocatable :: i_nn, i_ss, i_ww, i_ee,     &
-   !                                              i_ne, i_se, i_en, i_wn,     &
-   !                                              i_wu, i_sv, i_wu2, i_sv2,   &
-   !                                              i_eu2, i_nv2, i_ev2, i_nu2, &
-   !                                              i_eu, i_nv 
-
-   !integer, public, dimension(:), allocatable :: lwws, lws, lwss, les, lees,         &
-   !                                              less, lwwn, lwnn, leen,             &
-   !                                              lenn, lsww, lsw, lssw,              &
-   !                                              lsee, lsse, lnww, lnw,              &
-   !                                              lnnw, lnee, lnne
-   
-!#ifdef share_ifullg
-!   integer, pointer, contiguous, dimension(:), public :: i_n, i_s, i_w, i_e
-!   integer :: in_win, is_win, ie_win, iw_win
-!#else
-!   integer, public, dimension(:), allocatable :: i_n, i_s, i_w, i_e
-!#endif
+   !integer, public, dimension(:), allocatable :: lws, les, lsw, lnw
    
    contains
     

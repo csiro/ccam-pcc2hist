@@ -1,6 +1,6 @@
 ! Conformal Cubic Atmospheric Model
     
-! Copyright 2015-2025 Commonwealth Scientific Industrial Research Organisation (CSIRO)
+! Copyright 2015-2026 Commonwealth Scientific Industrial Research Organisation (CSIRO)
     
 ! This file is part of the Conformal Cubic Atmospheric Model (CCAM)
 !
@@ -178,10 +178,8 @@ subroutine ints ( s_in, array, int_type )  ! input array (twice), output array
                 sx(idel-1,jdel+1,n) == NF90_FILL_FLOAT .or. sx(idel,  jdel+1,n) == NF90_FILL_FLOAT .or. &
                 sx(idel+1,jdel+1,n) == NF90_FILL_FLOAT .or. sx(idel+2,jdel+1,n) == NF90_FILL_FLOAT .or. &
                 sx(idel,  jdel+2,n) == NF90_FILL_FLOAT .or. sx(idel+1,jdel+2,n) == NF90_FILL_FLOAT ) then
-              if ( sx(idel,jdel,n)     == NF90_FILL_FLOAT .or. &
-                   sx(idel+1,jdel,n)   == NF90_FILL_FLOAT .or. &
-                   sx(idel+1,jdel+1,n) == NF90_FILL_FLOAT .or. &
-                   sx(idel,jdel+1,n)   == NF90_FILL_FLOAT ) then
+              if ( sx(idel,jdel,n)     == NF90_FILL_FLOAT .or. sx(idel+1,jdel,n) == NF90_FILL_FLOAT .or. &
+                   sx(idel+1,jdel+1,n) == NF90_FILL_FLOAT .or. sx(idel,jdel+1,n) == NF90_FILL_FLOAT ) then
                  idel = nint(xg(i,j)) ! use nearest
                  jdel = nint(yg(i,j))
                  array(i,j) = sx(idel,jdel,n) 
@@ -238,10 +236,8 @@ subroutine ints ( s_in, array, int_type )  ! input array (twice), output array
            idel = int(xg(i,j))
            jdel = int(yg(i,j))
            ! Set missing if any are missing
-           if ( sx(idel,jdel,n) == NF90_FILL_FLOAT .or.  &
-                sx(idel+1,jdel,n) == NF90_FILL_FLOAT .or. &
-                sx(idel+1,jdel+1,n) == NF90_FILL_FLOAT .or. &
-                sx(idel,jdel+1,n) == NF90_FILL_FLOAT ) then
+           if ( sx(idel,jdel,n) == NF90_FILL_FLOAT     .or. sx(idel+1,jdel,n) == NF90_FILL_FLOAT .or. &
+                sx(idel+1,jdel+1,n) == NF90_FILL_FLOAT .or. sx(idel,jdel+1,n) == NF90_FILL_FLOAT ) then
               idel = nint(xg(i,j)) ! use nearest
               jdel = nint(yg(i,j))
               array(i,j) = sx(idel,jdel,n) 

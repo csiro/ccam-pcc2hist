@@ -52,7 +52,7 @@ module usage_m
 "", &
 " -h for help (this message)", &
 "", &
-" -r res where res is the resolution in degrees of the output file", &
+" -r res where res is the resolution in degrees of the output file",   &
 "   (Default resolution is approximately equal to model resolution).", &
 "", &
 " -v for version number", &

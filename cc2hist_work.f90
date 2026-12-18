@@ -1203,9 +1203,9 @@ contains
                         write(name,'(a,i1,a)') 'wbice', k, '_ave'
                         call vread(name,tgg(:,:,k)) ! water
                         where ( tgg(:,:,k)/=nf90_fill_float )
-                           mrfso = mrfso + tgg(:,:,k)*zse(k)*330.
-                           mrfsos = mrfsos + tgg(:,:,k)*shallow_zse(k)*330.
-                           tgg(:,:,k) = tgg(:,:,k)*zse(k)*330.
+                           mrfso = mrfso + tgg(:,:,k)*zse(k)*1000.
+                           mrfsos = mrfsos + tgg(:,:,k)*shallow_zse(k)*1000.
+                           tgg(:,:,k) = tgg(:,:,k)*zse(k)*1000.
                         elsewhere
                            mrfso = nf90_fill_float
                            mrfsos = nf90_fill_float
@@ -1235,9 +1235,9 @@ contains
                         write(name,'(a,i1)') 'wbice', k
                         call vread(name,tgg(:,:,k)) ! water
                         where ( tgg(:,:,k)/=nf90_fill_float )
-                           mrfso = mrfso + tgg(:,:,k)*zse(k)*330.
-                           mrfsos = mrfsos + tgg(:,:,k)*shallow_zse(k)*330.
-                           tgg(:,:,k) = tgg(:,:,k)*zse(k)*330.
+                           mrfso = mrfso + tgg(:,:,k)*zse(k)*1000.
+                           mrfsos = mrfsos + tgg(:,:,k)*shallow_zse(k)*1000.
+                           tgg(:,:,k) = tgg(:,:,k)*zse(k)*1000.
                         elsewhere
                            mrfso = nf90_fill_float
                            mrfsos = nf90_fill_float
@@ -4663,7 +4663,7 @@ contains
          do i = 1,pil
             n = 1
             do k = 1,kk-1
-               if ( hstd(i,j,k)>real(height_level) ) then
+               if ( hstd(i,j,k)<=real(height_level) ) then
                   n = k
                else
                   exit

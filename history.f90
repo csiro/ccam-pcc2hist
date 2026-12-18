@@ -1077,7 +1077,7 @@ contains
                  multilev_fld, use_plevs, use_meters, use_theta, use_pvort, use_depth, use_hyblevs,  &
                  basetime, coord_name(1:ncoords), coord_stdname(1:ncoords), coord_units(1:ncoords),  &
                  coord_positive(1:ncoords), ncid, dims, dimvars, source, extra_atts,                 &
-                 calendar, nsoil_fld, osig_found, instant=.false. )
+                 calendar, nsoil_fld, osig_found, instant=.true. )
             histfile(1)%id = ncid
             histfile(1)%day = .false.
             histfile(1)%inst = .true.
@@ -1777,7 +1777,7 @@ contains
          if ( soilt_description /= "" ) then 
             ierr = nf90_put_att( ncid, NF90_GLOBAL, "soilt_description", soilt_description )
             call check_ncerr(ierr,"Error with soilt_description attribute")
-         end if   
+         end if
       end if
       
    end subroutine create_ncvar
@@ -1956,7 +1956,7 @@ contains
       do i = len_trim(gridschmidt),1,-1
          if (gridschmidt(i:i) /= "0") exit
       end do
-      griddes = "Unrotated latitude/longitude grid interpolated from a variable resolution "// &
+      griddes = "Unrotated latitude_longitude grid interpolated from a variable resolution "// &
                 "conformal cubic C"//trim(gridsize)//" grid with Schmidt="//trim(gridschmidt(1:i))
       ierr = nf90_put_att( ncid, NF90_GLOBAL, "grid", griddes )
 
