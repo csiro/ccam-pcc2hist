@@ -4734,7 +4734,7 @@ contains
       real, parameter :: lv1 = 2501000. + (4190.-cpv)*273.15
       real, parameter :: lv2 = 4190. - cpv
       real, parameter :: ls1 = 2836017. + (2118.636-cpv)*273.15
-      real, parameter :: ls2 = 2188.636 - cpv
+      real, parameter :: ls2 = 2118.636 - cpv
       logical not_converged
       
       call START_LOG(cape_begin)
