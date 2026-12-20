@@ -4913,7 +4913,7 @@ contains
             ! calculate pressure of LCL
             plcl(i,j) = srcp*((tlclK/srctK)**(rdry/cp))
             ! calculate equivilent potential temperature
-            srcthetaeK(i,j) = srctK*(1.e5/srcp)**(rdry/cp)*exp(hl*srcq(i)/(cp*tlclK))
+            srcthetaeK(i,j) = srctK*(1.e5/srcp)**(rdry/cp)*exp(hl*srcq(i,j)/(cp*tlclK))
   
             wflag(i,j) = .false.  
             li_d(i,j) = -9999. ! flag for missing value
