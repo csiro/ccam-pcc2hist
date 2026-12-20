@@ -4913,7 +4913,7 @@ contains
             ! calculate pressure of LCL
             plcl(i,j) = srcp*((tlclK/srctK)**(rdry/cp))
             ! calculate equivilent potential temperature
-            srcthetaeK(i,j) = srctK*(1.e5/srcp)**(rdry/cp)*exp(hl*srcqs/(cp*tlclK))
+            srcthetaeK(i,j) = srctK*(1.e5/srcp)**(rdry/cp)*exp(hl*srcq(i)/(cp*tlclK))
   
             wflag(i,j) = .false.  
             li_d(i,j) = -9999. ! flag for missing value
@@ -4928,7 +4928,7 @@ contains
                   if ( wflag(i,j) ) then
                      ! initial guess
                      tovtheta = (press/1.e5)**(rdry/cp)
-                     ptK = srcthetaeK(i,j)/exp(hl*.012/(cp*295.))*tovtheta
+                     ptK = srcthetaeK(i,j)*exp(-hl*.012/(cp*295.))*tovtheta
                      found = .false.
                      do iter = 1,105
                         if ( .not.found ) then  
