@@ -65,20 +65,19 @@ program pcc2hist
    integer :: opt, nopt
    type(loption), dimension(7) :: longopts
    integer :: longind
-   integer :: kta=0, ktb=999999, ktc=-1, ndate=-1, ntime=-1, k
-   integer :: sdate=-1, edate=-1, stime=-1, etime=-1
+   integer :: kta=0, ktb=999999, ktc=-1, k
    character(len=10) :: name
    character(len=80) :: longname
    real :: minsig = 0., maxsig = 1.0
    logical :: debug=.false.
 
-   namelist /input/ kta, ktb, ktc, ndate, ntime,                      &
+   namelist /input/ kta, ktb, ktc,                                    &
                     minlon, maxlon, dlon, minlat, maxlat, dlat,       &
                     dx, dy, lx, ly,                                   &
                     minlev, maxlev, minsig, maxsig, use_plevs, plevs, &
                     use_meters, mlevs, use_depth, dlevs, use_theta,   &
-                    tlevs, use_pvort, vlevs, sdate,                   &
-                    edate, stime, etime, hres, debug, ifile, ofile,   &
+                    tlevs, use_pvort, vlevs,                          &
+                    hres, debug, ifile, ofile,                        &
                     int_default, vextrap, cf_compliant,               &
                     cordex_compliant, save_ccam_parameters,           &
                     ran_compliant, areps_compliant, safe_max,         &
@@ -93,8 +92,7 @@ program pcc2hist
    integer :: nvars
    integer :: veg_int, ncount
    integer :: natts, catts, ival, xtype, attlen, i
-   integer, dimension(16) :: dumi
-   logical :: use_date, use_steps
+   integer, dimension(10) :: dumi
    logical :: skip
    logical, dimension(12) :: duml
    character(len=256) :: source, optionstring=""
@@ -240,36 +238,24 @@ program pcc2hist
    dumi(1) = kta
    dumi(2) = ktb
    dumi(3) = ktc
-   dumi(4) = ndate
-   dumi(5) = ntime
-   dumi(6) = lx
-   dumi(7) = ly
-   dumi(8) = minlev
-   dumi(9) = maxlev
-   dumi(10) = sdate
-   dumi(11) = edate
-   dumi(12) = stime
-   dumi(13) = etime
-   dumi(14) = int_default
-   dumi(15) = vextrap
-   dumi(16) = safe_max
+   dumi(4) = lx
+   dumi(5) = ly
+   dumi(6) = minlev
+   dumi(7) = maxlev
+   dumi(8) = int_default
+   dumi(9) = vextrap
+   dumi(10) = safe_max
    call MPI_Bcast( dumi(:), size(dumi), MPI_INTEGER, 0, COMM_WORLD, lerr )
    kta = dumi(1)
    ktb = dumi(2)
    ktc = dumi(3)
-   ndate = dumi(4)
-   ntime = dumi(5)
-   lx = dumi(6)
-   ly = dumi(7)
-   minlev = dumi(8)
-   maxlev = dumi(9)
-   sdate = dumi(10)
-   edate = dumi(11)
-   stime = dumi(12)
-   etime = dumi(13)
-   int_default = dumi(14)
-   vextrap = dumi(15)
-   safe_max = dumi(16)
+   lx = dumi(4)
+   ly = dumi(5)
+   minlev = dumi(6)
+   maxlev = dumi(7)
+   int_default = dumi(8)
+   vextrap = dumi(9)
+   safe_max = dumi(10)
    dumr(1) = minlon
    dumr(2) = maxlon
    dumr(3) = dlon
@@ -357,31 +343,6 @@ program pcc2hist
       call finishbanner
       call MPI_ABORT(comm_world,-1,ierr)
    end if
-
-!  Check whether ndate and ntime have been set
-   use_date = .false.
-   if ( .not. ( sdate == -1 .and. edate == -1 .and. &
-                stime == -1 .and. etime == -1 ) ) then
-      use_date = .true.
-   else if ( .not. ( ndate == -1 .and. ntime == -1 ) ) then
-      use_date = .true.
-      sdate = ndate
-      edate = ndate
-      stime = ntime
-      etime = ntime
-   end if
-!  Set loop parameters to check all steps
-   if ( use_date ) then
-      kta=1
-      ktb=huge(1)
-      ktc=1
-   end if
-   if ( debug .and. use_date ) then
-      print*, "Start", sdate, stime
-      print*, "End  ", edate, etime
-   end if
-
-   use_steps = .not. use_date 
 
    call check_plevs
    call check_meters
@@ -580,45 +541,17 @@ program pcc2hist
             print*, "KTAU, KT", ktau, kt
          end if
          
-         if ( use_steps ) then
-!           Check whether the correct time has been found
-            if ( ktau < kt ) then
-               skip = .true.
-            else if ( ktau == kt ) then
-               if ( debug ) then
-                  print*, " Saving (ktau=kt) "
-               end if
-               skip = .false.
-            else
-               print *,"WARN: Incorrect time-step ktc" 
-               skip = .false. 
+!        Check whether the correct time has been found
+         if ( ktau < kt ) then
+            skip = .true.
+         else if ( ktau == kt ) then
+            if ( debug ) then
+               print*, " Saving (ktau=kt) "
             end if
-
-!        Check for matching date and time
-         else if ( use_date ) then
-!           Check if reached startdate
-            if ( kdate < sdate .or. &
-                 ( kdate == sdate .and. ktime < stime ) ) then
-               if ( debug ) then
-                  print*, " before start date"
-               end if
-!              Go to next timeloop iteration, so kt advances.
-               skip = .true. 
-!           Check if past enddate
-            else if ( kdate > edate .or. &
-                      ( kdate == edate .and. ktime > etime ) ) then
-               if ( debug ) then
-                  print*, " past end date"
-               end if
-!              Finished
-               exit timeloop
-            else
-               if ( debug ) then
-                  print*, " Saving (ndate, ntime) "
-               end if
-               skip = .false. 
-               exit
-            end if
+            skip = .false.
+         else
+            print *,"WARN: Incorrect time-step ktc" 
+            skip = .false. 
          end if
 
          if ( kt < ktau ) then
@@ -644,10 +577,6 @@ program pcc2hist
          if ( .not. skip ) then
             exit
          end if
-         if ( use_date ) then
-!           Go to next timeloop iteration, so kt advances.
-            cycle timeloop
-         end if
 
       end do ! loop until found
 
@@ -656,16 +585,7 @@ program pcc2hist
       end if
 
 !     Time in mins (?)
-      if  ( use_steps ) then
-         time = real(ktau)
-      else
-         iyr = kdate/10000
-         imon = modulo(kdate,10000) / 100
-         iday = modulo(kdate,100)
-         ihr = ktime/100
-!        Need to extend to work over more than one month.
-         time = (iday - base_day)*24 + ihr-base_hr
-      end if
+      time = real(ktau)
       ! History data at time t, really represents values over the preceeding
       ! period in the case of accumulated or average fields.
       ! Should this be the history file time increment or the increment

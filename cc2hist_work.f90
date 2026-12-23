@@ -315,7 +315,7 @@ contains
          write(6,*) "ERROR: Unknown time unit in input file"
          stop
       end if
-      mins = (cdays(jmonth)+jday)*1440 + jhour*24 + jmin + mtimer
+      mins = (cdays(jmonth)+jday-1)*1440 + jhour*60 + jmin + mtimer
 
    end subroutine convert_date
    
@@ -632,6 +632,8 @@ contains
                   if ( needfld("huss") ) then
                      where ( qgscrn /= nf90_fill_float )
                         dtmp = qgscrn/(qgscrn+1.)
+                     elsewhere
+                        dtmp = nf90_fill_float
                      end where  
                      call savehist ( "huss", dtmp )
                   else if ( needfld("qgscrn") ) then
@@ -1728,7 +1730,7 @@ contains
          if ( needfld("clwvi") ) then
             dtmp = 0.0
             do k = 1,kk
-               dtmp = dtmp + dsig(k)*ql(:,:,k)
+               dtmp = dtmp + dsig(k)*(ql(:,:,k)+qf(:,:,k))
             end do
             dtmp = 100.*psl/grav * dtmp
             call savehist ( "clwvi", dtmp )
@@ -1804,7 +1806,7 @@ contains
                end if   
             else if ( use_meters ) then
                do k = 1,nplevs
-                  zstd(:,:,k) = mlevs(k)/mlevs(nplevs)*(mlevs(nplevs)-zs) + zs
+                  zstd(:,:,k) = mlevs(k) + zs
                end do
                if ( needfld("topoft") ) then
                   tmp3d = zstd*3.28028 ! convert from m to ft 
@@ -2258,7 +2260,7 @@ contains
       integer, dimension(:), allocatable :: int_header
       real, dimension(:), allocatable :: real_header
       integer :: hlen, ierr, vid, dimid, ieof
-      integer :: ic, jc
+      real :: ic, jc
       real :: grlong, grlat, grlongu, grlatu, grlongv, grlatv, tmp
       real :: rdt, lrlat0, lrlong0, lschmidt
       real :: hlon_tmp, hlat_tmp, hlon_dx, hlat_dy
@@ -2516,7 +2518,7 @@ contains
 !        appropriate to the resolution. 360/(4*il) is the approx resolution
 !        along the equator for the cube and 360/(6*il) for the octagon
          if ( hres == 0.0 ) then
-            hres = ceiling ( 90.0*schmidt/il )
+            hres = 90.0*schmidt/real(il)
          end if
          if ( maxlon < minlon ) then
             print*, "Warning: specified maxlon < minlon - swapping"
@@ -2653,10 +2655,10 @@ contains
 
       end if   
 
-#ifdef share_ifull_g
+#ifdef share_ifullg
       call START_LOG(mpibarrier_begin)
       call MPI_Barrier(node_comm,ierr)
-      call END_LOG(mpibarrier_begin)
+      call END_LOG(mpibarrier_end)
 #else
       call START_LOG(mpibcast_begin)
       call MPI_Bcast( nface, nxhis*nyhis, MPI_INTEGER, 0, comm_world, ierr )
@@ -4080,7 +4082,7 @@ contains
                        cell_methods="area: mean time: mean" )
          call addfld ( "rsus", "Surface Upwelling Shortwave Radiation", "W m-2", -1000., 1000., 1, &
                        std_name="surface_upwelling_shortwave_flux_in_air", instant=.false.,        &
-                       cell_methods="area: mean tiem: mean" ) 
+                       cell_methods="area: mean item: mean" ) 
       end if
 
       ierr = nf90_inq_varid (ncid, "sgc_ave", ivar )
@@ -4510,10 +4512,10 @@ contains
       
       tc = t - 273.16 ! degC
       del = 4096.*(0.6108*exp(17.27*tc/(tc+237.3)))/((tc+237.3)**2) ! kPa/degC eq13
-      gam = 0.665*1.e-6*ps ! kPa/degC FAO eq8
+      gam = 0.665e-4*ps ! kPa/degC FAO eq8
       sgn = sgd*(1.-0.23) ! W/m2 albedo=0.23 in FAO
       u2 = u10*4.87/log(67.8*10.-5.42) ! m/s  FAO eq47
-      rn = sgn + rgn ! W/m2
+      rn = (sgn - rgn)*0.0036 ! MJ/m2/h 
       where( sgn>0. ) ! FAO
          ga = 0.1*rn ! W/m2
       elsewhere
@@ -4522,7 +4524,7 @@ contains
       es = 6.108*exp(17.27*tc/(tc+237.3)) ! Pa
       qs = 287.09/461.5*es/max(ps-es,0.1)
       ea = es*min(max(q,0.)/qs,1.) ! Pa
-      def = (es-ea)*1.e-3 ! kPa
+      def = (es-ea)*0.1 ! kPa
       
       et = (0.408*del*(rn-ga)+37./(tc+273.)*gam*u2*def) &
           /(del+gam*(1.+0.34*u2)) ! mm/hour
@@ -4911,7 +4913,7 @@ contains
             tlclK = 1./denom + 55.
 
             ! calculate pressure of LCL
-            plcl(i,j) = srcp*((tlclK/srctK)**(rdry/cp))
+            plcl(i,j) = srcp*((tlclK/srctK)**(cp/rdry))
             ! calculate equivilent potential temperature
             srcthetaeK(i,j) = srctK*(1.e5/srcp)**(rdry/cp)*exp(hl*srcq(i,j)/(cp*tlclK))
   
@@ -4928,7 +4930,7 @@ contains
                   if ( wflag(i,j) ) then
                      ! initial guess
                      tovtheta = (press/1.e5)**(rdry/cp)
-                     ptK = srcthetaeK(i,j)*exp(-hl*.012/(cp*295.))*tovtheta
+                     ptK = srcthetaeK(i,j)/exp(hl*.012/(cp*295.))*tovtheta
                      found = .false.
                      do iter = 1,105
                         if ( .not.found ) then  
@@ -4943,7 +4945,7 @@ contains
                         end if ! .not.found
                      end do   ! iter loop
                      pw = qsat(press,ptK)
-                     ptvK = ptK*(1.+(srcq(i,j)/0.622))/(1.+srcq(i,j))
+                     ptvK = ptK*(1.+(pw/0.622))/(1.+pw)
                      tvK = t(i,j,k)*(1.+(q(i,j,k)/0.622))/(1.+q(i,j,k))
                      freeze = 0.033 * ( 263.15 - pTvK )
                      freeze = min( freeze, 1. )

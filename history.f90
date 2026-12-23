@@ -1040,6 +1040,7 @@ contains
             nsoil_fld = 0
             cptch_fld = 0
             cchrt_fld = 0
+            ncoords = 0
             do ifld = 1,totflds
                ! Get a list of the coordinate heights if any
                call coord_list(ifld,ncoords,coord_height,coord_name, &
@@ -1102,7 +1103,9 @@ contains
          else  
             allocate( histfile(0), histdimvars(0) ) 
          end if  
-      else
+
+      else  ! single_output ..else..
+
          ! count number of output variables to be interpolated
          maxcnt = 0
          do ifld = 1,totflds
@@ -1134,6 +1137,7 @@ contains
          i = 0
          do ifld = 1,totflds
             ! Get a list of the coordinate heights if any
+            ncoords = 0
             call coord_list(ifld,ncoords,coord_height,coord_name, &
                             coord_stdname,coord_units,coord_positive)
             ! Determine sizes of dimensions for this file 
@@ -1200,7 +1204,8 @@ contains
                histdims(ifld) = dims
             end if   
          end do
-      end if  
+
+      end if  ! single_output ..else..
       
       do ifld = 1,totflds
          if ( histinfo(ifld)%used .and. myid==histinfo(ifld)%procid ) then
@@ -1545,7 +1550,7 @@ contains
     subroutine coord_list(ifld,ncoords,coord_height,coord_name, &
                           coord_stdname,coord_units,coord_positive)
        integer, intent(in) :: ifld
-       integer, intent(out) :: ncoords
+       integer, intent(inout) :: ncoords
        integer :: kc
        real, dimension(:), intent(inout) :: coord_height
        character(len=*), dimension(:), intent(inout) :: coord_name
@@ -1553,7 +1558,6 @@ contains
        character(len=*), dimension(:), intent(inout) :: coord_units
        character(len=*), dimension(:), intent(inout) :: coord_positive
     
-       ncoords = 0
        if ( histinfo(ifld)%coord_height > -huge(1.) ) then
           ! Check if it's already in list
           do kc = 1,ncoords

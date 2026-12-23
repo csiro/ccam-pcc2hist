@@ -757,7 +757,9 @@ contains
                k = ojaa(i,np,j)
                if ( k>=1 .and. k<onsglvs ) then
                   w1 = ow1(i,np,j)
-                  if ( ogs(i,k)==NF90_FILL_FLOAT .or. ogs(i,k+1)==NF90_FILL_FLOAT ) then
+                  if ( w1<1. .and. ogs(i,k+1)==NF90_FILL_FLOAT ) then
+                     ogp(i,np) = NF90_FILL_FLOAT 
+                  else if ( ogs(i,k)==NF90_FILL_FLOAT ) then
                      ogp(i,np) = NF90_FILL_FLOAT
                   else   
                      ogp(i,np) = ogs(i,k)*w1 + ogs(i,k+1)*(1.-w1) ! linear interpolation

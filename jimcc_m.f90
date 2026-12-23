@@ -126,7 +126,7 @@ subroutine jimcc ( np, xx4, yy4, em4, ax4, ay4, az4 )
      xc(i,1) = max(-1.0_rx,xc(i,1)) ! for rounding errors
   end do
   do j=1,(np+1)/2
-     do i=j+1,(np+1/2)  ! rest of bottom LH corner
+     do i=j,(np+1)/2  ! rest of bottom LH corner - was (np+1/2)
         xa(j,i) = xa(i,j)
         xb(j,i) = xc(i,j)
         xc(j,i) = xb(i,j)
